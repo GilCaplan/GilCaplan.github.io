@@ -108,11 +108,12 @@ export const projects: Project[] = [
       'REST endpoints, reachable from SwiftUI iPhone and iPad apps (QR pairing, Wi-Fi at home, ' +
       'Tailscale away) — and the phone can now run the engine on its own, with no Mac. A ' +
       'self-improvement loop measures it against a 3,000-utterance ground truth. The same computer also ' +
-      'translates documents, answers questions about your week and finds photos from a sentence: the pages ' +
-      'below show each one at work, with as much detail as you want. No accounts, no API keys, no telemetry.',
+      'translates documents, answers questions about your week and finds photos from a sentence. Below is ' +
+      'the map; the buttons at its top open each system in motion, how it works and what it is made of. ' +
+      'No accounts, no API keys, no telemetry.',
     repo: `${GH}/MACalendar`,
     tech: ['Python', 'PyQt6', 'spaCy', 'Ollama · Llama 3.1', 'Whisper', 'SwiftUI', 'Tailscale'],
-    embed: 'macalendar/engine.html',
+    embed: 'macalendar/index.html',
   },
   {
     slug: 'agriculture-assistant',
