@@ -37,11 +37,7 @@ window.SYSTEM = {
    "slash commands"
   ]
  ],
- "planned": [
-  "one file per job",
-  "better on finished to-dos, holidays, workouts, follow-ups",
-  "does a voice cost facts? test it"
- ],
+ "planned": [],
  "examples": [
   {
    "title": "A question",
@@ -278,8 +274,8 @@ window.SYSTEM = {
    "out": "The days it names",
    "does": [
     "Days read by code",
-    "A question or a change?",
-    "A glance at your week"
+    "“And before 9?” keeps the last day",
+    "What it is about, put beside it"
    ],
    "fail": "Unclear day: the model picks",
    "files": [
@@ -297,13 +293,11 @@ window.SYSTEM = {
     ]
    ],
    "limits": [
+    "A tab you closed: it says so",
     "Commands are the engine's to read"
    ],
    "model": false,
-   "planned": [
-    "several days at once: March 5 to 9",
-    "questions put into English once"
-   ]
+   "planned": []
   },
   {
    "id": "choose",
@@ -329,6 +323,7 @@ window.SYSTEM = {
    ],
    "limits": [
     "4 rounds at most",
+    "A look-up written as the answer is run, never shown",
     "Only tabs you allow"
    ],
    "model": true,
@@ -367,7 +362,8 @@ window.SYSTEM = {
    "in": "The rows",
    "out": "A draft",
    "does": [
-    "In the voice you picked",
+    "In the manner you picked",
+    "A character answers plainly first",
     "Remembers what you told it"
    ],
    "fail": "Empty: asked again",
@@ -401,13 +397,18 @@ window.SYSTEM = {
    "does": [
     "Times it was never told",
     "“Moved it”, when it did not",
-    "A change it forgot to offer"
+    "A change it forgot to offer",
+    "A character adds one line, no new facts"
    ],
    "fail": "Sent back with the reason",
    "files": [
     [
-     "assistant/features/ask/chat.py",
+     "assistant/features/ask/checks.py",
      "checks"
+    ],
+    [
+     "assistant/features/ask/personas.py",
+     "the line in character"
     ],
     [
      "assistant/features/ask/tongue.py",
@@ -418,9 +419,7 @@ window.SYSTEM = {
     "Names are never translated"
    ],
    "model": false,
-   "planned": [
-    "its own mistake no longer counts as told"
-   ]
+   "planned": []
   },
   {
    "id": "show",
@@ -452,9 +451,7 @@ window.SYSTEM = {
     "Chat never writes"
    ],
    "model": false,
-   "planned": [
-    "“Do it” only when you asked for a change"
-   ]
+   "planned": []
   }
  ],
  "kit": [
@@ -501,6 +498,7 @@ window.SYSTEM = {
    "icon": "globe",
    "short": "Asks and answers in 7",
    "more": [
+    "Answers in the one you asked in",
     "English, Hebrew, Spanish, German",
     "French, Russian, Arabic"
    ],
@@ -650,7 +648,7 @@ window.SYSTEM = {
       "i": "form",
       "lo": 3,
       "hi": 3,
-      "t": "Which days a question names",
+      "t": "Which days a question names, or goes on from",
       "f": "assistant/features/ask/question.py"
      },
      {
@@ -673,11 +671,11 @@ window.SYSTEM = {
      },
      {
       "id": "pers",
-      "n": "Manners",
+      "n": "Manners and characters",
       "i": "star",
       "lo": 3,
       "hi": 3,
-      "t": "How it talks",
+      "t": "How it talks. A character’s line comes after the plain answer",
       "f": "assistant/features/ask/personas.py"
      }
     ]
@@ -701,7 +699,7 @@ window.SYSTEM = {
       "lo": 1,
       "hi": 3,
       "t": "27B if there is room, else 14B. Runs in Ollama",
-      "f": "assistant/features/ask/chat.py",
+      "f": "assistant/features/ask/model.py",
       "m": 1
      },
      {
@@ -921,14 +919,14 @@ window.SYSTEM = {
      "d": 0,
      "f": "assistant/features/ask/chat.py",
      "fn": "_write()",
-     "at": "for round_no in range(MAX_ROUNDS):",
+     "at": "for round_no in range(MAX_ROUNDS + 1):",
      "n": 2,
      "out": "round 1 of 4",
      "say": "Then it must answer with what it has",
-     "line": 1017,
+     "line": 420,
      "code": [
-      "for round_no in range(MAX_ROUNDS):",
-      "    last = round_no == MAX_ROUNDS - 1"
+      "for round_no in range(MAX_ROUNDS + 1):         # the one more only for a look-up written as the last answer",
+      "    last = round_no >= MAX_ROUNDS - 1"
      ]
     },
     {
@@ -939,10 +937,10 @@ window.SYSTEM = {
      "n": 3,
      "out": "tool_calls: free_time(start=\"2026-12-28\")",
      "say": "The model asks to look something up",
-     "line": 1022,
+     "line": 425,
      "code": [
       "msg = _ask_model(store, tid, cfg, model, doing, call,",
-      "                 _payload(model, messages, num_predict, None if last else offered, ctx), say)",
+      "                 _model.payload(model, messages, num_predict, None if last else offered, ctx), say)",
       "calls = [] if last else (msg.get(\"tool_calls\") or [])"
      ]
     },
@@ -954,10 +952,10 @@ window.SYSTEM = {
      "n": 3,
      "out": "a tool it may use",
      "say": "Not on the list, or a tab you closed: refused",
-     "line": 1089,
+     "line": 1165,
      "code": [
       "tool = TOOLS.get(name)",
-      "if tool is None or not tabs.get(tool[0], DEFAULT_TABS.get(tool[0])):",
+      "if tool is None or not tabs.get(tool.tab, DEFAULT_TABS.get(tool.tab)):",
       "    return {\"error\": f\"there is no tool called {name}\"}"
      ]
     },
@@ -965,47 +963,47 @@ window.SYSTEM = {
      "d": 1,
      "f": "assistant/features/ask/tools.py",
      "fn": "run()",
-     "at": "return tool[1](db, args, today)",
+     "at": "return tool.read(db, args, today)",
      "n": 1,
      "out": "13:00–14:00, 15:00–18:00",
      "say": "Plain code reads your calendar",
-     "line": 1099,
+     "line": 1175,
      "code": [
-      "return tool[1](db, args, today)"
+      "return tool.read(db, args, today)"
      ]
     },
     {
      "d": 1,
-     "f": "assistant/features/ask/chat.py",
-     "fn": "_unread()",
+     "f": "assistant/features/ask/checks.py",
+     "fn": "unread()",
      "at": "given = \" \".join(str(m.get(\"content\")",
      "n": 2,
      "out": "every time it was shown",
      "say": "What could it have read?",
-     "line": 669,
+     "line": 47,
      "code": [
-      "given = \" \".join(str(m.get(\"content\") or \"\").replace(_ANY_HOUR, \"\") for m in messages",
-      "                 if m[\"role\"] != \"assistant\" and not str(m.get(\"content\") or \"\").startswith(_UNREAD[:16]))"
+      "given = \" \".join(str(m.get(\"content\") or \"\").replace(ANY_HOUR, \"\") for m in messages",
+      "                 if m[\"role\"] != \"assistant\" and not str(m.get(\"content\") or \"\").startswith(UNREAD[:16]))"
      ]
     },
     {
      "d": 0,
      "f": "assistant/features/ask/chat.py",
      "fn": "_write()",
-     "at": "strange = [] if wrong else _unread(text, messages)",
+     "at": "strange = [] if wrong else _checks.unread(text, messages)",
      "n": 2,
      "out": "[]  so you see the answer",
      "say": "A time from nowhere is sent back",
-     "line": 1036,
+     "line": 442,
      "code": [
-      "strange = [] if wrong else _unread(text, messages)",
+      "strange = [] if wrong else _checks.unread(text, messages)",
       "kind = \"claim\" if wrong else \"times\" if strange else \"\""
      ]
     }
    ]
   }
  ],
- "commit": "5e979194",
+ "commit": "995a45f2",
  "date": "25 December 2026"
 };
 </script>
